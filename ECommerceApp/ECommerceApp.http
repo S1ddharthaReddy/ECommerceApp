@@ -1,6 +1,172 @@
 @ECommerceApp_HostAddress = http://localhost:5027
+@customerId = 1
 
-GET {{ECommerceApp_HostAddress}}/weatherforecast/
+### 1. Register Customer
+POST {{ECommerceApp_HostAddress}}/api/Customers/RegisterCustomer
+Content-Type: application/json
+
+{
+    "FirstName": "Thor",
+    "LastName": "Odinson",
+    "Email": "thorodinson@example.com",
+    "PhoneNumber": "1234567890",
+    "DateOfBirth": "1990-01-01",
+    "Password": "Password@456"
+}
+
+###
+
+### 2. Login Customer
+POST {{ECommerceApp_HostAddress}}/api/Customers/Login
+Content-Type: application/json
+
+{
+    "Email": "thorodinson@example.com",
+    "Password": "Password@456"
+}
+
+###
+
+### 3. Get Customer By ID
+GET {{ECommerceApp_HostAddress}}/api/Customers/GetCustomerById/{{customerId}}
+Accept: application/json
+
+###
+
+### 4. Update Customer
+PUT {{ECommerceApp_HostAddress}}/api/Customers/UpdateCustomer
+Content-Type: application/json
+
+{
+    "CustomerId": 1,
+    "FirstName": "Thor",
+    "LastName": "Odinson",
+    "Email": "thor@example.com",
+    "PhoneNumber": "9876543210",
+    "DateOfBirth": "1990-01-01"
+}
+
+###
+
+### 5. Change Password
+POST {{ECommerceApp_HostAddress}}/api/Customers/ChangePassword
+Content-Type: application/json
+
+{
+    "CustomerId": 1,
+    "CurrentPassword": "Password@456",
+    "NewPassword": "Password@123",
+    "ConfirmNewPassword": "Password@123"
+}
+
+###
+
+### 6. Delete Customer (Soft Delete)
+DELETE {{ECommerceApp_HostAddress}}/api/Customers/DeleteCustomer/{{customerId}}
+Accept: application/json
+
+###ation/json
+
+### 7. Create Address
+POST {{ECommerceApp_HostAddress}}/api/Addresses/CreateAddress
+Content-Type: application/json
+
+{
+    "CustomerId": 1,
+    "AddressLine1": "123 Main St",
+    "AddressLine2": "Apt 4B",
+    "City": "Springfield",
+    "State": "Illinois",
+    "PostalCode": "62704",
+    "Country": "USA"
+}
+
+###
+
+### 8. Get Address By ID
+GET {{ECommerceApp_HostAddress}}/api/Addresses/GetAddressById/1
+Accept: application/json
+
+###
+
+### 9. Update Address
+PUT {{ECommerceApp_HostAddress}}/api/Addresses/UpdateAddress
+Content-Type: application/json
+
+{
+    "AddressId": 1,
+    "CustomerId": 1,
+    "AddressLine1": "456 Elm St",
+    "AddressLine2": "",
+    "City": "Shelbyville",
+    "State": "Illinois",
+    "PostalCode": "62565",
+    "Country": "USA"
+}
+
+###
+
+### 10. Delete Address (Soft Delete)
+DELETE {{ECommerceApp_HostAddress}}/api/Addresses/DeleteAddress
+Content-Type: application/json
+
+{
+    "CustomerId": 1,
+    "AddressId": 1
+}
+
+###
+
+### 11. Get Addresses By Customer
+GET {{ECommerceApp_HostAddress}}/api/Addresses/GetAddressesByCustomer/1
+Accept: application/json
+
+###
+
+
+
+### 12. Create Category
+
+POST {{ECommerceApp_HostAddress}}/api/Categories/CreateCategory
+Content-Type: application/json
+
+{
+"Name": "Clothing",
+"Description": "A wide range of Shirts, Pants, Dresses, and Outerwear"
+}
+
+###
+
+### 13. Get Category By ID
+
+GET {{ECommerceApp_HostAddress}}/api/Categories/GetCategoryById/3
+Accept: application/json
+
+###
+
+### 14. Update Category
+
+PUT {{ECommerceApp_HostAddress}}/api/Categories/UpdateCategory
+Content-Type: application/json
+
+{
+"Id": 3,
+"Name": "Mens Clothing",
+"Description": "A wide range of Shirts, Pants, and Outerwears for Men"
+}
+
+###
+
+### 15. Delete Category
+
+DELETE {{ECommerceApp_HostAddress}}/api/Categories/DeleteCategory/3
+Accept: application/json
+
+###
+
+### 16. Get All Categories
+
+GET {{ECommerceApp_HostAddress}}/api/Categories/GetAllCategories
 Accept: application/json
 
 ###

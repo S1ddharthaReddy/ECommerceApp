@@ -1,5 +1,6 @@
 
 using ECommerceApp.Data;
+using ECommerceApp.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace ECommerceApp
@@ -23,6 +24,11 @@ namespace ECommerceApp
 
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("EFCoreDBConnection")));
+
+            builder.Services.AddScoped<CustomerService>();
+            builder.Services.AddScoped<AddressService>();
+            builder.Services.AddScoped<CategoryService>();
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
