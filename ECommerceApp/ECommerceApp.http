@@ -139,7 +139,7 @@ Content-Type: application/json
 
 ### 13. Get Category By ID
 
-GET {{ECommerceApp_HostAddress}}/api/Categories/GetCategoryById/3
+GET {{ECommerceApp_HostAddress}}/api/Categories/GetCategoryById/1
 Accept: application/json
 
 ###
