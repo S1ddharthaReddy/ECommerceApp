@@ -28,6 +28,17 @@ namespace ECommerceApp
             builder.Services.AddScoped<CustomerService>();
             builder.Services.AddScoped<AddressService>();
             builder.Services.AddScoped<CategoryService>();
+            builder.Services.AddScoped<ProductService>();
+            builder.Services.AddScoped<ShoppingCartService>();
+            builder.Services.AddScoped<OrderService>();
+            builder.Services.AddScoped<PaymentService>();
+            // Registering the EmailService
+            builder.Services.AddScoped<EmailService>();
+            builder.Services.AddScoped<CancellationService>();
+            builder.Services.AddScoped<RefundService>();
+            builder.Services.AddScoped<FeedbackService>();
+            builder.Services.AddHostedService<RefundProcessingBackgroundService>();
+            builder.Services.AddHostedService<PendingPaymentService>();
 
             var app = builder.Build();
 

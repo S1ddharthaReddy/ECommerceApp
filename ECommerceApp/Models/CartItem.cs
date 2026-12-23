@@ -5,7 +5,7 @@ namespace ECommerceApp.Models
 {
     public class CartItem
     {
-        public int id { get; set; }
+        public int Id { get; set; }
 
         [Required]
         public int CartId { get; set; }
