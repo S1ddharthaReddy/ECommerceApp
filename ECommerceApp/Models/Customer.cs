@@ -33,5 +33,7 @@ namespace ECommerceApp.Models
 
         public ICollection<Cart> Carts { get; set; }
         public ICollection<Feedback> Feedbacks { get; set; }
+
+        public ICollection<UserRole> UserRoles { get; set; }
     }
 }

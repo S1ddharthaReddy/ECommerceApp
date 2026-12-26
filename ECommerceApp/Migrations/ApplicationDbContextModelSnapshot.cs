@@ -144,11 +144,11 @@ namespace ECommerceApp.Migrations
 
             modelBuilder.Entity("ECommerceApp.Models.CartItem", b =>
                 {
-                    b.Property<int>("id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<int>("CartId")
                         .HasColumnType("int");
@@ -174,7 +174,7 @@ namespace ECommerceApp.Migrations
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
 
-                    b.HasKey("id");
+                    b.HasKey("Id");
 
                     b.HasIndex("CartId");
 
@@ -511,6 +511,35 @@ namespace ECommerceApp.Migrations
                     b.ToTable("Refunds");
                 });
 
+            modelBuilder.Entity("ECommerceApp.Models.Role", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Roles");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Admin"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Customer"
+                        });
+                });
+
             modelBuilder.Entity("ECommerceApp.Models.Status", b =>
                 {
                     b.Property<int>("Id")
@@ -579,6 +608,21 @@ namespace ECommerceApp.Migrations
                             Id = 10,
                             Name = "Refunded"
                         });
+                });
+
+            modelBuilder.Entity("ECommerceApp.Models.UserRole", b =>
+                {
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
+
+                    b.HasKey("CustomerId", "RoleId");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("UserRoles");
                 });
 
             modelBuilder.Entity("ECommerceApp.Models.Address", b =>
@@ -739,6 +783,25 @@ namespace ECommerceApp.Migrations
                     b.Navigation("Payment");
                 });
 
+            modelBuilder.Entity("ECommerceApp.Models.UserRole", b =>
+                {
+                    b.HasOne("ECommerceApp.Models.Customer", "Customer")
+                        .WithMany("UserRoles")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ECommerceApp.Models.Role", "Role")
+                        .WithMany("UserRoles")
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Role");
+                });
+
             modelBuilder.Entity("ECommerceApp.Models.Cancellation", b =>
                 {
                     b.Navigation("Refund")
@@ -764,6 +827,8 @@ namespace ECommerceApp.Migrations
                     b.Navigation("Feedbacks");
 
                     b.Navigation("Orders");
+
+                    b.Navigation("UserRoles");
                 });
 
             modelBuilder.Entity("ECommerceApp.Models.Order", b =>
@@ -788,6 +853,11 @@ namespace ECommerceApp.Migrations
                     b.Navigation("Feedbacks");
 
                     b.Navigation("OrderItems");
+                });
+
+            modelBuilder.Entity("ECommerceApp.Models.Role", b =>
+                {
+                    b.Navigation("UserRoles");
                 });
 #pragma warning restore 612, 618
         }

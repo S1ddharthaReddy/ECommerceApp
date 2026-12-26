@@ -2,6 +2,7 @@
 using ECommerceApp.DTOs;
 using ECommerceApp.DTOs.CustomerDTOs;
 using ECommerceApp.Models;
+using ECommerceApp.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace ECommerceApp.Services
@@ -9,10 +10,13 @@ namespace ECommerceApp.Services
     public class CustomerService
     {
         private readonly ApplicationDbContext _context;
+        private readonly IJwtService _jwtService;
 
-        public CustomerService(ApplicationDbContext context)
+
+        public CustomerService(ApplicationDbContext context, IJwtService jwtService)
         {
             _context = context;
+            _jwtService = jwtService;
         }
 
         public async Task<ApiResponse<CustomerResponseDTO>> RegisterCustomerAsync(CustomerRegistrationDTO customerDto)
@@ -35,6 +39,22 @@ namespace ECommerceApp.Services
                     IsActive = true,
                     // Hash the password using BCrypt
                     Password = BCrypt.Net.BCrypt.HashPassword(customerDto.Password)
+                };
+
+                var customerRole = await _context.Roles
+                    .FirstOrDefaultAsync(r => r.Name == "Customer");
+
+                if(customerRole == null)
+                {
+                    return new ApiResponse<CustomerResponseDTO>(500, "Customer role not found");
+                }
+
+                customer.UserRoles = new List<UserRole>
+                {
+                    new UserRole
+                    {
+                        Role = customerRole
+                    }
                 };
 
                 _context.Customers.Add(customer);
@@ -62,33 +82,86 @@ namespace ECommerceApp.Services
         {
             try
             {
-                // Find customer by email with AsNoTracking for performance since we don't need to track changes
+                // Find customer and retrieve assigned roles
                 var customer = await _context.Customers
                     .AsNoTracking()
+                    .Include(c => c.UserRoles)
+                        .ThenInclude(ur => ur.Role)
                     .FirstOrDefaultAsync(c => c.Email == loginDto.Email);
+
                 if (customer == null)
                 {
-                    return new ApiResponse<LoginResponseDTO>(401, "Invalid email or password.");
+                    return new ApiResponse<LoginResponseDTO>(
+                        401,
+                        "Invalid email or password."
+                    );
                 }
-                // Verify password using BCrypt
-                bool isPasswordValid = BCrypt.Net.BCrypt.Verify(loginDto.Password, customer.Password);
+
+                // Check whether customer is active
+                if (!customer.IsActive)
+                {
+                    return new ApiResponse<LoginResponseDTO>(
+                        403,
+                        "Your account is inactive."
+                    );
+                }
+
+                // Verify BCrypt password
+                bool isPasswordValid = BCrypt.Net.BCrypt.Verify(
+                    loginDto.Password,
+                    customer.Password
+                );
+
                 if (!isPasswordValid)
                 {
-                    return new ApiResponse<LoginResponseDTO>(401, "Invalid email or password.");
+                    return new ApiResponse<LoginResponseDTO>(
+                        401,
+                        "Invalid email or password."
+                    );
                 }
-                // Prepare response data
+
+                // Retrieve customer roles
+                var roles = customer.UserRoles
+                    .Select(ur => ur.Role.Name)
+                    .ToList();
+
+                if (!roles.Any())
+                {
+                    return new ApiResponse<LoginResponseDTO>(
+                        403,
+                        "No roles assigned to this account."
+                    );
+                }
+
+                // Generate JWT token
+                var token = _jwtService.GenerateToken(
+                    customer.Id,
+                    customer.Email,
+                    roles
+                );
+
+                // Prepare login response
                 var loginResponse = new LoginResponseDTO
                 {
                     Message = "Login successful.",
                     CustomerId = customer.Id,
-                    CustomerName = $"{customer.FirstName} {customer.LastName}"
+                    CustomerName = $"{customer.FirstName} {customer.LastName}",
+                    AccessToken = token,
+                    TokenType = "Bearer",
+                    Roles = roles
                 };
-                return new ApiResponse<LoginResponseDTO>(200, loginResponse);
+
+                return new ApiResponse<LoginResponseDTO>(
+                    200,
+                    loginResponse
+                );
             }
             catch (Exception ex)
             {
-                // Log the exception
-                return new ApiResponse<LoginResponseDTO>(500, $"An unexpected error occurred while processing your request, Error: {ex.Message}");
+                return new ApiResponse<LoginResponseDTO>(
+                    500,
+                    $"An unexpected error occurred: {ex.Message}"
+                );
             }
         }
         public async Task<ApiResponse<CustomerResponseDTO>> GetCustomerByIdAsync(int id)

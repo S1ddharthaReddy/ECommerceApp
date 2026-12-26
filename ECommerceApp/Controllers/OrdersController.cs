@@ -3,22 +3,24 @@ using ECommerceApp.DTOs.OrderDTOs;
 using ECommerceApp.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ECommerceApp.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Admin,Customer")]
     public class OrdersController : ControllerBase
     {
         private readonly OrderService _orderService;
-        // Inject the OrderService.
+
         public OrdersController(OrderService orderService)
         {
             _orderService = orderService;
         }
 
-        // Creates a new order.
-        // POST: api/Orders/CreateOrder
+        // Creates a new order - Customer only.
+        [Authorize(Roles = "Customer")]
         [HttpPost("CreateOrder")]
         public async Task<ActionResult<ApiResponse<OrderResponseDTO>>> CreateOrder([FromBody] OrderCreateDTO orderDto)
         {
@@ -30,8 +32,8 @@ namespace ECommerceApp.Controllers
             return Ok(response);
         }
 
-        // Retrieves an order by its ID.
-        // GET: api/Orders/GetOrderById/{id}
+        // Retrieves an order by its ID - Admin and Customer.
+        [Authorize(Roles = "Admin,Customer")]
         [HttpGet("GetOrderById/{id}")]
         public async Task<ActionResult<ApiResponse<OrderResponseDTO>>> GetOrderById(int id)
         {
@@ -43,8 +45,8 @@ namespace ECommerceApp.Controllers
             return Ok(response);
         }
 
-        // Updates the status of an existing order.
-        // PUT: api/Orders/UpdateOrderStatus
+        // Updates order status - Admin only.
+        [Authorize(Roles = "Admin")]
         [HttpPut("UpdateOrderStatus")]
         public async Task<ActionResult<ApiResponse<ConfirmationResponseDTO>>> UpdateOrderStatus([FromBody] OrderStatusUpdateDTO statusDto)
         {
@@ -56,8 +58,8 @@ namespace ECommerceApp.Controllers
             return Ok(response);
         }
 
-        // Retrieves all orders.
-        // GET: api/Orders/GetAllOrders
+        // Retrieves all orders - Admin only.
+        [Authorize(Roles = "Admin")]
         [HttpGet("GetAllOrders")]
         public async Task<ActionResult<ApiResponse<List<OrderResponseDTO>>>> GetAllOrders()
         {
@@ -69,8 +71,8 @@ namespace ECommerceApp.Controllers
             return Ok(response);
         }
 
-        // Retrieves all orders for a specific customer.
-        // GET: api/Orders/GetOrdersByCustomer/{customerId}
+        // Retrieves orders for a specific customer - Admin and Customer.
+        [Authorize(Roles = "Admin,Customer")]
         [HttpGet("GetOrdersByCustomer/{customerId}")]
         public async Task<ActionResult<ApiResponse<List<OrderResponseDTO>>>> GetOrdersByCustomer(int customerId)
         {

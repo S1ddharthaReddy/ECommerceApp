@@ -1,7 +1,12 @@
 
+using ECommerceApp.Configurations;
 using ECommerceApp.Data;
 using ECommerceApp.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using ECommerceApp.Services.Interfaces;
+using System.Text;
 
 namespace ECommerceApp
 {
@@ -19,11 +24,52 @@ namespace ECommerceApp
                     // This will use the property names as defined in the C# model
                     options.JsonSerializerOptions.PropertyNamingPolicy = null;
                 });
-            // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+            
             builder.Services.AddOpenApi();
 
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("EFCoreDBConnection")));
+
+            builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
+
+            var jwtSettings = builder.Configuration
+                                .GetSection("Jwt")
+                                .Get<JwtSettings>();
+
+            if (jwtSettings == null || string.IsNullOrWhiteSpace(jwtSettings.Key))
+            {
+                throw new InvalidOperationException("JWT configuration is missing.");
+            }
+
+            builder.Services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+
+                    ValidateAudience = true,
+
+                    ValidateLifetime = true,
+
+                    ValidateIssuerSigningKey = true,
+
+                    ValidIssuer = jwtSettings.Issuer,
+
+                    ValidAudience = jwtSettings.Audience,
+
+                    IssuerSigningKey = new SymmetricSecurityKey(
+                        Encoding.UTF8.GetBytes(jwtSettings.Key)
+                    ),
+
+                    ClockSkew = TimeSpan.Zero
+                };
+            });
 
             builder.Services.AddScoped<CustomerService>();
             builder.Services.AddScoped<AddressService>();
@@ -39,6 +85,7 @@ namespace ECommerceApp
             builder.Services.AddScoped<FeedbackService>();
             builder.Services.AddHostedService<RefundProcessingBackgroundService>();
             builder.Services.AddHostedService<PendingPaymentService>();
+            builder.Services.AddScoped<IJwtService, JwtService>();
 
             var app = builder.Build();
 
@@ -49,6 +96,8 @@ namespace ECommerceApp
             }
 
             app.UseHttpsRedirection();
+
+            app.UseAuthentication();
 
             app.UseAuthorization();
 

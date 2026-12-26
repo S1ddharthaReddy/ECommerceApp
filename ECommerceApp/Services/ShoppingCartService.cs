@@ -14,8 +14,10 @@ namespace ECommerceApp.Services
         {
             _context = context;
         }
+
         // Retrieves the active (non-checked-out) cart for a given customer.
         // If no active cart exists, an empty cart (with price details set to 0) is returned.
+
         public async Task<ApiResponse<CartResponseDTO>> GetCartByCustomerIdAsync(int customerId)
         {
             try
@@ -25,6 +27,7 @@ namespace ECommerceApp.Services
                     .Include(c => c.CartItems) // Include the cart items in the query
                         .ThenInclude(ci => ci.Product) // Also include the product details for each cart item
                     .FirstOrDefaultAsync(c => c.CustomerId == customerId && !c.IsCheckedOut);
+
                 // If no active cart is found, create an empty DTO with default values.
                 if (cart == null)
                 {
@@ -39,7 +42,6 @@ namespace ECommerceApp.Services
                         TotalDiscount = 0,
                         TotalAmount = 0
                     };
-                    // Return the empty cart wrapped in an ApiResponse with status code 200 (OK).
                     return new ApiResponse<CartResponseDTO>(200, emptyCartDTO);
                 }
                 // Map the cart entity to its corresponding DTO (includes price calculations).

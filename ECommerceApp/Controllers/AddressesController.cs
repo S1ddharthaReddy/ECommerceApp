@@ -1,6 +1,7 @@
 ﻿using ECommerceApp.DTOs;
 using ECommerceApp.DTOs.AddressDTOs;
 using ECommerceApp.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,6 +9,7 @@ namespace ECommerceApp.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Admin,Customer")]
     public class AddressesController : ControllerBase
     {
         private readonly AddressService _addressService;

@@ -3,20 +3,24 @@ using ECommerceApp.DTOs.RefundDTOs;
 using ECommerceApp.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ECommerceApp.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Admin,Customer")]
     public class RefundsController : ControllerBase
     {
         private readonly RefundService _refundService;
+
         public RefundsController(RefundService refundService)
         {
             _refundService = refundService;
         }
-        // GET: api/Refunds/GetEligibleRefunds
-        // Returns approved cancellations that have no associated refund entry.
+
+        // Returns eligible refunds - Admin only.
+        [Authorize(Roles = "Admin")]
         [HttpGet("GetEligibleRefunds")]
         public async Task<ActionResult<ApiResponse<List<PendingRefundResponseDTO>>>> GetEligibleRefunds()
         {
@@ -27,8 +31,9 @@ namespace ECommerceApp.Controllers
             }
             return Ok(response);
         }
-        // POST: api/Refunds/ProcessRefund
-        // Initiates a refund for approved cancellations without an existing refund record.
+
+        // Processes a refund - Admin only.
+        [Authorize(Roles = "Admin")]
         [HttpPost("ProcessRefund")]
         public async Task<ActionResult<ApiResponse<RefundResponseDTO>>> ProcessRefund([FromBody] RefundRequestDTO refundRequest)
         {
@@ -39,8 +44,9 @@ namespace ECommerceApp.Controllers
             }
             return Ok(response);
         }
-        // PUT: api/Refunds/UpdateRefundStatus
-        // Manually reprocesses a refund (only applicable if the refund is pending or failed).
+
+        // Updates refund status - Admin only.
+        [Authorize(Roles = "Admin")]
         [HttpPut("UpdateRefundStatus")]
         public async Task<ActionResult<ApiResponse<ConfirmationResponseDTO>>> UpdateRefundStatus([FromBody] RefundStatusUpdateDTO statusUpdate)
         {
@@ -51,8 +57,9 @@ namespace ECommerceApp.Controllers
             }
             return Ok(response);
         }
-        // GET: api/Refunds/GetRefundById/{id}
-        // Retrieves a refund by its ID.
+
+        // Retrieves a refund by ID - Admin and Customer.
+        [Authorize(Roles = "Admin,Customer")]
         [HttpGet("GetRefundById/{id}")]
         public async Task<ActionResult<ApiResponse<RefundResponseDTO>>> GetRefundById(int id)
         {
@@ -63,8 +70,9 @@ namespace ECommerceApp.Controllers
             }
             return Ok(response);
         }
-        // GET: api/Refunds/GetAllRefunds
-        // Retrieves all refunds.
+
+        // Retrieves all refunds - Admin only.
+        [Authorize(Roles = "Admin")]
         [HttpGet("GetAllRefunds")]
         public async Task<ActionResult<ApiResponse<List<RefundResponseDTO>>>> GetAllRefunds()
         {

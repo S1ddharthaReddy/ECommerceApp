@@ -3,20 +3,24 @@ using ECommerceApp.DTOs.CancellationDTOs;
 using ECommerceApp.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ECommerceApp.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Admin,Customer")]
     public class CancellationsController : ControllerBase
     {
         private readonly CancellationService _cancellationService;
-        // Inject the CancellationService via constructor
+
         public CancellationsController(CancellationService cancellationService)
         {
             _cancellationService = cancellationService;
         }
+
         // Endpoint for customers to request an order cancellation.
+        [Authorize(Roles = "Customer")]
         [HttpPost("RequestCancellation")]
         public async Task<ActionResult<ApiResponse<CancellationResponseDTO>>> RequestCancellation([FromBody] CancellationRequestDTO cancellationRequest)
         {
@@ -27,7 +31,9 @@ namespace ECommerceApp.Controllers
             }
             return Ok(response);
         }
-        // Endpoint to retrieve all cancellation requests.
+
+        // Endpoint to retrieve all cancellation requests - Admin only.
+        [Authorize(Roles = "Admin")]
         [HttpGet("GetAllCancellations")]
         public async Task<ActionResult<ApiResponse<List<CancellationResponseDTO>>>> GetAllCancellations()
         {
@@ -38,7 +44,9 @@ namespace ECommerceApp.Controllers
             }
             return Ok(response);
         }
-        // Endpoint to retrieve cancellation details by cancellation ID.
+
+        // Endpoint to retrieve cancellation details by ID.
+        [Authorize(Roles = "Admin,Customer")]
         [HttpGet("GetCancellationById/{id}")]
         public async Task<ActionResult<ApiResponse<CancellationResponseDTO>>> GetCancellationById(int id)
         {
@@ -49,7 +57,9 @@ namespace ECommerceApp.Controllers
             }
             return Ok(response);
         }
-        // Endpoint for administrators to update the status of a cancellation request.
+
+        // Endpoint for administrators to update cancellation status.
+        [Authorize(Roles = "Admin")]
         [HttpPut("UpdateCancellationStatus")]
         public async Task<ActionResult<ApiResponse<ConfirmationResponseDTO>>> UpdateCancellationStatus([FromBody] CancellationStatusUpdateDTO statusUpdate)
         {

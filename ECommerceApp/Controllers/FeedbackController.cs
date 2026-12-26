@@ -3,20 +3,24 @@ using ECommerceApp.DTOs.FeedbackDTOs;
 using ECommerceApp.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ECommerceApp.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Admin,Customer")]
     public class FeedbackController : ControllerBase
     {
         private readonly FeedbackService _feedbackService;
+
         public FeedbackController(FeedbackService feedbackService)
         {
             _feedbackService = feedbackService;
         }
 
-        // Submits feedback for a product.
+        // Submits feedback for a product - Customer only.
+        [Authorize(Roles = "Customer")]
         [HttpPost("SubmitFeedback")]
         public async Task<ActionResult<ApiResponse<FeedbackResponseDTO>>> SubmitFeedback([FromBody] FeedbackCreateDTO feedbackCreateDTO)
         {
@@ -28,7 +32,8 @@ namespace ECommerceApp.Controllers
             return Ok(response);
         }
 
-        // Retrieves all feedback for a specific product.
+        // Retrieves feedback for a product - Admin and Customer.
+        [Authorize(Roles = "Admin,Customer")]
         [HttpGet("GetFeedbackForProduct/{productId}")]
         public async Task<ActionResult<ApiResponse<ProductFeedbackResponseDTO>>> GetFeedbackForProduct(int productId)
         {
@@ -40,7 +45,8 @@ namespace ECommerceApp.Controllers
             return Ok(response);
         }
 
-        // Retrieves all feedback (Admin use).
+        // Retrieves all feedback - Admin only.
+        [Authorize(Roles = "Admin")]
         [HttpGet("GetAllFeedback")]
         public async Task<ActionResult<ApiResponse<List<FeedbackResponseDTO>>>> GetAllFeedback()
         {
@@ -52,7 +58,8 @@ namespace ECommerceApp.Controllers
             return Ok(response);
         }
 
-        // Updates a specific feedback entry.
+        // Updates feedback - Customer only.
+        [Authorize(Roles = "Customer")]
         [HttpPut("UpdateFeedback")]
         public async Task<ActionResult<ApiResponse<FeedbackResponseDTO>>> UpdateFeedback([FromBody] FeedbackUpdateDTO feedbackUpdateDTO)
         {
@@ -64,7 +71,8 @@ namespace ECommerceApp.Controllers
             return Ok(response);
         }
 
-        // Deletes a specific feedback entry.
+        // Deletes feedback - Customer only.
+        [Authorize(Roles = "Customer")]
         [HttpDelete("DeleteFeedback")]
         public async Task<ActionResult<ApiResponse<ConfirmationResponseDTO>>> DeleteFeedback([FromBody] FeedbackDeleteDTO feedbackDeleteDTO)
         {

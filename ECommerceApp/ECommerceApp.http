@@ -169,4 +169,377 @@ Accept: application/json
 GET {{ECommerceApp_HostAddress}}/api/Categories/GetAllCategories
 Accept: application/json
 
+### 17. Create Product
+
+POST {{ECommerceApp_HostAddress}}/api/Products/CreateProduct
+Content-Type: application/json
+{
+    "Name": "Smartphone XYZ",
+    "Description": "A high-end smartphone with exceptional features.",
+    "Price": 799.99,
+    "StockQuantity": 50,
+    "ImageUrl": "https://example.com/images/smartphone_xyz.jpg",
+    "DiscountPercentage": 10,
+    "CategoryId": 1
+}
+
+### 18. Get Product By ID
+
+GET {{ECommerceApp_HostAddress}}/api/Products/GetProductById/1
+Accept: application/json
+
+###
+
+### 19. Update Product
+
+PUT {{ECommerceApp_HostAddress}}/api/Products/UpdateProduct
+Content-Type: application/json
+
+{
+    "Id": 1,
+    "Name": "Smartphone XYZ Pro",
+    "Description": "An upgraded version of the high-end smartphone with additional features.",
+    "Price": 899.99,
+    "StockQuantity": 40,
+    "ImageUrl": "https://example.com/images/smartphone_xyz_pro.jpg",
+    "DiscountPercentage": 15,
+    "CategoryId": 1
+}
+
+###
+
+### 20. Delete Product
+
+DELETE {{ECommerceApp_HostAddress}}/api/Products/DeleteProduct/1
+Accept: application/json
+
+###
+
+### 21. Get All Products
+
+GET {{ECommerceApp_HostAddress}}/api/Products/GetAllProducts
+Accept: application/json
+
+###
+
+### 22. Get All Products By Category
+
+GET {{ECommerceApp_HostAddress}}/api/Products/GetAllProductsByCategory/1
+Accept: application/json
+
+###
+
+### 23. Update Product Status
+
+PUT {{ECommerceApp_HostAddress}}/api/Products/UpdateProductStatus
+Content-Type: application/json
+
+{
+    "ProductId": 1,
+    "IsAvailable": true
+}
+
+###
+
+### 24. Add To Cart
+
+POST {{ECommerceApp_HostAddress}}/api/Carts/AddToCart
+Content-Type: application/json
+
+{
+    "CustomerId": 1,
+    "ProductId": 1,
+    "Quantity": 3
+}
+
+###
+
+### 25. Get Cart By Customer ID
+
+GET {{ECommerceApp_HostAddress}}/api/Carts/GetCart/1
+Accept: application/json
+
+###
+
+### 26. Update Cart Item
+
+PUT {{ECommerceApp_HostAddress}}/api/Carts/UpdateCartItem
+Content-Type: application/json
+
+{
+    "CustomerId": 1,
+    "CartItemId": 1,
+    "Quantity": 4
+}
+
+###
+
+### 27. Remove Cart Item
+
+DELETE {{ECommerceApp_HostAddress}}/api/Carts/RemoveCartItem
+Content-Type: application/json
+
+{
+    "CustomerId": 1,
+    "CartItemId": 1
+}
+
+###
+
+### 28. Clear Cart
+
+DELETE {{ECommerceApp_HostAddress}}/api/Carts/ClearCart?customerId=1
+Accept: application/json
+
+###
+
+### 29. Create Order
+
+POST {{ECommerceApp_HostAddress}}/api/Orders/CreateOrder
+Content-Type: application/json
+
+{
+    "CustomerId": 1,
+    "BillingAddressId": 1,
+    "ShippingAddressId": 1,
+    "OrderItems": [
+        {
+            "ProductId": 1,
+            "Quantity": 3
+        }
+    ]
+}
+
+###
+
+### 30. Get Order By ID
+
+GET {{ECommerceApp_HostAddress}}/api/Orders/GetOrderById/1
+Accept: application/json
+
+###
+
+### 31. Update Order Status
+
+PUT {{ECommerceApp_HostAddress}}/api/Orders/UpdateOrderStatus
+Content-Type: application/json
+
+{
+    "OrderId": 1,
+    "OrderStatus": "Processing"
+}
+
+###
+
+### 32. Get All Orders
+
+GET {{ECommerceApp_HostAddress}}/api/Orders/GetAllOrders
+Accept: application/json
+
+###
+
+### 33. Get Orders By Customer
+
+GET {{ECommerceApp_HostAddress}}/api/Orders/GetOrdersByCustomer/1
+Accept: application/json
+
+###
+
+### 34. Process Payment
+
+POST {{ECommerceApp_HostAddress}}/api/Payments/ProcessPayment
+Content-Type: application/json
+
+{
+    "CustomerId": 1,
+    "OrderId": 1,
+    "PaymentMethod": "CreditCard",
+    "Amount": 2304.97
+}
+
+###
+
+### 35. Get Payment By ID
+
+GET {{ECommerceApp_HostAddress}}/api/Payments/GetPaymentById/1
+Accept: application/json
+
+###
+
+### 36. Get Payment By Order ID
+
+GET {{ECommerceApp_HostAddress}}/api/Payments/GetPaymentByOrderId/1
+Accept: application/json
+
+###
+
+### 37. Update Payment Status
+
+PUT {{ECommerceApp_HostAddress}}/api/Payments/UpdatePaymentStatus
+Content-Type: application/json
+
+{
+    "PaymentId": 1,
+    "TransactionId": "TXN-1234-XYZ",
+    "Status": "Completed"
+}
+
+###
+
+### 38. Complete COD Payment
+
+POST {{ECommerceApp_HostAddress}}/api/Payments/CompleteCODPayment
+Content-Type: application/json
+
+{
+    "PaymentId": 1,
+    "OrderId": 1
+}
+
+###
+
+### 39. Request Cancellation
+
+POST {{ECommerceApp_HostAddress}}/api/cancellations/requestcancellation
+Content-Type: application/json
+
+{
+    "CustomerId": 1,
+    "OrderId": 1,
+    "Reason": "Found a better price elsewhere."
+}
+
+###
+
+### 40. Update Cancellation Status
+
+PUT {{ECommerceApp_HostAddress}}/api/cancellations/updatecancellationstatus
+Content-Type: application/json
+
+{
+    "CancellationId": 1,
+    "Status": "Approved",
+    "ProcessedBy": 1,
+    "CancellationCharges": 200,
+    "Remarks": "Order Cancelled Before Shipped"
+}
+
+###
+
+### 41. Get Cancellation By ID
+
+GET {{ECommerceApp_HostAddress}}/api/cancellations/getcancellationbyid/1
+Accept: application/json
+
+###
+
+### 42. Get All Cancellations
+
+GET {{ECommerceApp_HostAddress}}/api/cancellations/getallcancellations
+Accept: application/json
+
+###
+
+### 43. Get Eligible Refunds
+
+GET {{ECommerceApp_HostAddress}}/api/Refunds/GetEligibleRefunds
+Accept: application/json
+
+###
+
+### 44. Process Refund
+
+POST {{ECommerceApp_HostAddress}}/api/Refunds/ProcessRefund
+Content-Type: application/json
+
+{
+    "CancellationId": 1,
+    "RefundMethod": "PayPal",
+    "RefundReason": "Order Cancelled and Payment Made Online",
+    "ProcessedBy": 1
+}
+
+###
+
+### 45. Update Refund Status (Manual Processing)
+
+PUT {{ECommerceApp_HostAddress}}/api/Refunds/UpdateRefundStatus
+Content-Type: application/json
+
+{
+    "RefundId": 1,
+    "TransactionId": "TXN-ABCD1234",
+    "RefundMethod": "PayPal",
+    "RefundReason": "Manually processed after reattempt",
+    "ProcessedBy": 1
+}
+
+###
+
+### 46. Get Refund By ID
+
+GET {{ECommerceApp_HostAddress}}/api/Refunds/GetRefundById/1
+Accept: application/json
+
+###
+
+### 47. Get All Refunds
+
+GET {{ECommerceApp_HostAddress}}/api/Refunds/GetAllRefunds
+Accept: application/json
+
+###
+
+### 48. Submit Feedback
+
+POST {{ECommerceApp_HostAddress}}/api/Feedback/SubmitFeedback
+Content-Type: application/json
+
+{
+    "CustomerId": 1,
+    "ProductId": 1,
+    "Rating": 5,
+    "Comment": "Great product! Highly recommended."
+}
+
+###
+
+### 49. Get Feedback For a Specific Product
+
+GET {{ECommerceApp_HostAddress}}/api/Feedback/GetFeedbackForProduct/1
+Accept: application/json
+
+###
+
+### 50. Get All Feedback (Admin Use)
+
+GET {{ECommerceApp_HostAddress}}/api/Feedback/GetAllFeedback
+Accept: application/json
+
+###
+
+### 51. Update Feedback
+
+PUT {{ECommerceApp_HostAddress}}/api/Feedback/UpdateFeedback
+Content-Type: application/json
+
+{
+    "FeedbackId": 1,
+    "CustomerId": 1,
+    "Rating": 4,
+    "Comment": "Updated my rating after further use."
+}
+
+###
+
+### 52. Delete Feedback
+
+DELETE {{ECommerceApp_HostAddress}}/api/Feedback/DeleteFeedback
+Content-Type: application/json
+
+{
+    "FeedbackId": 1,
+    "CustomerId": 1
+}
+
 ###
