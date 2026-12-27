@@ -71,6 +71,17 @@ namespace ECommerceApp
                 };
             });
 
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowReactApp", policy =>
+                {
+                    policy
+                        .WithOrigins("http://localhost:5173")
+                        .AllowAnyHeader()
+                        .AllowAnyMethod();
+                });
+            });
+
             builder.Services.AddScoped<CustomerService>();
             builder.Services.AddScoped<AddressService>();
             builder.Services.AddScoped<CategoryService>();
@@ -100,6 +111,8 @@ namespace ECommerceApp
             app.UseAuthentication();
 
             app.UseAuthorization();
+
+            app.UseCors("AllowReactApp");
 
 
             app.MapControllers();
